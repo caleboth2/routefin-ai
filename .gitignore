@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local runtime artifacts
+data/redis/
+*.db
+*.sqlite*
+.fastembed_cache/
