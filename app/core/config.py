@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     zai_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
+    admin_api_key: SecretStr | None = None
 
     # Infrastructure & cache sémantique
     redis_url: str = "redis://redis:6379/0"

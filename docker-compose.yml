@@ -25,10 +25,12 @@ services:
     environment:
       REDIS_URL: redis://redis:6379/0
       FASTEMBED_CACHE_PATH: /app/.fastembed_cache
+      LEDGER_DB_PATH: /app/ledger/ledger.db
     ports:
       - "8000:8000"
     volumes:
       - ./.fastembed_cache:/app/.fastembed_cache
+      - ./data/ledger:/app/ledger
     mem_limit: 1g
     depends_on:
       redis:
