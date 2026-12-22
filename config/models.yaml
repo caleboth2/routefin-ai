@@ -1,0 +1,57 @@
+registry_version: "2026-12-v1"
+updated_at: "2026-12-22"
+strict_free_only: true
+baseline_tier: complex
+
+tiers:
+  simple:
+    primary:
+      provider: openrouter
+      model_id: "liquid/lfm-3-1.7b:free"
+      is_free_tier: true
+      supports_structured_outputs: true
+      notes: "1.7B, 262K, erreur structured outputs 0.03 %. Rétention/entraînement Liquid."
+    fallbacks:
+      - provider: openrouter
+        model_id: "nvidia/nemotron-3.5-lightning:free"
+        is_free_tier: true
+        supports_structured_outputs: true
+        notes: "1M ctx, fallback simple si LFM3 manque de précision en français."
+      - provider: openrouter
+        model_id: "recursive/flint-v1.1:free"
+        is_free_tier: true
+        supports_structured_outputs: true
+        notes: "MoE ~2.5B actifs / 39.8B, 262K ctx."
+    shadow_pricing:
+      reference_model: "google/gemini-3.5-flash-lite"
+      input_usd_per_1m: "0.30"
+      output_usd_per_1m: "2.50"
+      source_url: "https://benchlm.ai/google/api-pricing"
+      verified_at: "2026-12-22"
+    max_tokens_default: 512
+
+  complex:
+    primary:
+      provider: openrouter
+      model_id: "prime-intellect/intellect-4:free"
+      is_free_tier: true
+      supports_structured_outputs: true
+      notes: "284B MoE (13B actifs), 1M ctx, MIT, fournisseur unique (Prime Intellect)."
+    fallbacks:
+      - provider: openrouter
+        model_id: "nvidia/nemotron-3.5-super-vl:free"
+        is_free_tier: true
+        supports_structured_outputs: true
+        notes: "120B MoE (12B actifs), 1M ctx, hébergé NVIDIA."
+      - provider: openrouter
+        model_id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+        is_free_tier: true
+        supports_structured_outputs: true
+        notes: "30B MoE (3B actifs), 256K ctx, dernier recours :free."
+    shadow_pricing:
+      reference_model: "anthropic/claude-sonnet-5.6"
+      input_usd_per_1m: "2.00"
+      output_usd_per_1m: "10.00"
+      source_url: "https://platform.claude.com/docs/en/about-claude/pricing"
+      verified_at: "2026-12-22"
+    max_tokens_default: 1024
