@@ -84,7 +84,8 @@ MODERATE_COMPLEX_PATTERNS: tuple[tuple[str, str], ...] = (
     ),
     (
         "multi_step",
-        r"\b(?:puis|et aussi|en plus|en tenant compte|sachant que|si je retourne)\b",
+        r"\b(?:puis(?!\s*-\s*je\b)|et aussi|en plus|en tenant compte|"
+        r"sachant que|si je retourne)\b",
     ),
 )
 
