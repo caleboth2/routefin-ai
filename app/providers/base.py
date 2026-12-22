@@ -43,12 +43,22 @@ class LLMProviderError(RuntimeError):
         status_code: int | None = None,
         error_origin: str | None = None,
         retryable: bool = False,
+        limit_source: str | None = None,
+        rate_limit_kind: str | None = None,
+        rate_limit_remaining: int | None = None,
+        rate_limit_reset_ms: int | None = None,
+        retry_after_seconds: float | None = None,
     ) -> None:
         super().__init__(message)
         self.provider = provider
         self.status_code = status_code
         self.error_origin = error_origin
         self.retryable = retryable
+        self.limit_source = limit_source
+        self.rate_limit_kind = rate_limit_kind
+        self.rate_limit_remaining = rate_limit_remaining
+        self.rate_limit_reset_ms = rate_limit_reset_ms
+        self.retry_after_seconds = retry_after_seconds
 
 
 def estimate_tokens(text: str) -> int:

@@ -4,8 +4,8 @@ from pathlib import Path
 from typing import Any
 
 import redis.asyncio as aioredis
-from app.api.orchestrator import RoutePipelineService
 
+from app.api.orchestrator import RoutePipelineService
 from app.cache.entities import load_catalog_brands
 from app.cache.semantic_cache import EcommerceSemanticCache
 from app.core.config import Settings
@@ -13,6 +13,7 @@ from app.finops.ledger import FinOpsLedger
 from app.finops.registry import ModelRegistry, load_model_registry
 from app.providers.base import BaseLLMProvider
 from app.providers.factory import build_provider
+from app.providers.resilience import AsyncRateLimiter, ResilientExecutor
 from app.router.hybrid_router import HybridComplexityRouter
 from app.schemas.commerce import EcommerceCatalog
 
@@ -119,6 +120,14 @@ async def build_container(settings: Settings) -> AppContainer:
         known_brands=load_catalog_brands(settings.catalog_path),
     )
 
+    resilient_executor = ResilientExecutor(
+        rate_limiter=AsyncRateLimiter(
+            min_interval_sec=settings.rate_limit_min_interval_sec,
+            max_concurrency=1,
+        ),
+        max_attempts=3,
+    )
+
     pipeline = RoutePipelineService(
         registry=registry,
         cache=cache,
@@ -126,6 +135,7 @@ async def build_container(settings: Settings) -> AppContainer:
         providers=providers,
         ledger=ledger,
         catalog_system_prompt=system_prompt,
+        resilient_executor=resilient_executor,
     )
 
     return AppContainer(
