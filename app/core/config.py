@@ -19,6 +19,8 @@ class Settings(BaseSettings):
 
     app_env: Literal["dev", "test", "prod"] = "dev"
     provider_mode: Literal["mock", "live"] = "live"
+    log_format: Literal["auto", "console", "json"] = "auto"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
     # Clés API multi-providers (masquées dans les logs via SecretStr)
     openrouter_api_key: SecretStr | None = None

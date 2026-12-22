@@ -4,12 +4,14 @@ from contextlib import asynccontextmanager
 from typing import Annotated
 from uuid import uuid4
 
-from app.api.orchestrator import BudgetExceededError
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse
 
 from app.api.dependencies import AppContainer, aclose_container, build_container
+from app.api.middleware import RequestContextMiddleware
+from app.api.orchestrator import BudgetExceededError
 from app.core.config import get_settings
+from app.core.logging import configure_logging
 from app.finops.calculator import round_display_usd
 from app.providers.base import LLMProviderError
 from app.schemas.api import CacheClearResponse, FinOpsMetricsResponse, HealthResponse
@@ -52,6 +54,11 @@ def create_app(injected_container: AppContainer | None = None) -> FastAPI:
             return
 
         settings = get_settings()
+        configure_logging(
+            log_format=settings.log_format,
+            app_env=settings.app_env,
+            log_level=settings.log_level,
+        )
         container = await build_container(settings)
         app.state.container = container
         try:
@@ -69,6 +76,7 @@ def create_app(injected_container: AppContainer | None = None) -> FastAPI:
         version="0.1.0",
         lifespan=lifespan,
     )
+    application.add_middleware(RequestContextMiddleware)
 
     @application.get(
         "/health",
@@ -105,9 +113,10 @@ def create_app(injected_container: AppContainer | None = None) -> FastAPI:
     )
     async def route_chat(
         payload: QueryRequest,
+        request: Request,
         container: ContainerDep,
     ) -> QueryResponse:
-        request_id = f"req-{uuid4().hex[:12]}"
+        request_id = getattr(request.state, "request_id", None) or f"req-{uuid4().hex[:12]}"
         try:
             return await container.pipeline.handle_query(
                 payload,

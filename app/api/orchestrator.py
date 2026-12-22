@@ -1,6 +1,5 @@
 import asyncio
 import hashlib
-import logging
 import math
 import re
 import time
@@ -10,6 +9,7 @@ from decimal import Decimal
 
 from app.cache.entities import EntityFingerprint, normalize_text
 from app.cache.semantic_cache import EcommerceSemanticCache
+from app.core.logging import get_logger
 from app.finops.calculator import (
     calculate_request_costs,
     compute_token_cost,
@@ -29,7 +29,7 @@ from app.providers.resilience import ResilientExecutor
 from app.router.hybrid_router import HybridComplexityRouter, RoutingOutcome
 from app.schemas.commerce import ClassifierSource, QueryRequest, QueryResponse
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Marge prudente pour compenser la sous-estimation len/4 sur le français accentué.
 FRENCH_TOKEN_SAFETY_FACTOR = 1.25
@@ -68,6 +68,54 @@ def _is_same_model(requested_model: str, actual_model: str) -> bool:
 
 def _sanitize_version_tag(version: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", version.lower()).strip("_")
+
+
+def _query_fingerprint(query: str) -> str:
+    return hashlib.sha256(normalize_text(query).encode("utf-8")).hexdigest()[:12]
+
+
+def _log_route_completed(
+    *,
+    request_id: str,
+    tenant_id: str,
+    query: str,
+    route_taken: str,
+    classifier_source: str,
+    cache_distance: float | None,
+    requested_model: str | None,
+    actual_model: str | None,
+    fallback_triggered: bool,
+    error_origin: str | None,
+    router_overhead_ms: float,
+    llm_latency_ms: float,
+    shadow_cost_usd: Decimal,
+    tokens_in: int = 0,
+    tokens_out: int = 0,
+    tokens_estimated: bool = False,
+    status: str = "ok",
+) -> None:
+    log_fn = logger.info if status == "ok" else logger.warning
+    log_fn(
+        "route_request_completed",
+        request_id=request_id,
+        tenant_id=tenant_id,
+        query_len=len(query),
+        query_sha256=_query_fingerprint(query),
+        route_taken=route_taken,
+        classifier_source=classifier_source,
+        cache_distance=cache_distance,
+        requested_model=requested_model,
+        actual_model=actual_model,
+        fallback_triggered=fallback_triggered,
+        error_origin=error_origin,
+        router_overhead_ms=router_overhead_ms,
+        llm_latency_ms=llm_latency_ms,
+        shadow_cost_usd=round_display_usd(shadow_cost_usd),
+        tokens_in=tokens_in,
+        tokens_out=tokens_out,
+        tokens_estimated=tokens_estimated,
+        status=status,
+    )
 
 
 class RoutePipelineService:
@@ -184,11 +232,11 @@ class RoutePipelineService:
             await asyncio.to_thread(self._ledger.record, event)
         except Exception as exc:
             logger.error(
-                "ledger_record_failed request_id=%s route=%s status=%s err=%s",
-                event.request_id,
-                event.route_taken,
-                event.status,
-                exc,
+                "ledger_record_failed",
+                request_id=event.request_id,
+                route=event.route_taken,
+                status=event.status,
+                err=str(exc),
             )
 
     async def _try_cache_hit(
@@ -258,6 +306,23 @@ class RoutePipelineService:
                 cache_distance=cache_res.distance,
                 status="ok",
             )
+        )
+        _log_route_completed(
+            request_id=request_id,
+            tenant_id=request.tenant_id,
+            query=request.query,
+            route_taken="cache",
+            classifier_source="semantic_cache",
+            cache_distance=cache_res.distance,
+            requested_model=cache_res.original_model,
+            actual_model="redis:8",
+            fallback_triggered=False,
+            error_origin=None,
+            router_overhead_ms=lookup_ms,
+            llm_latency_ms=0.0,
+            shadow_cost_usd=cost.shadow_cost_usd,
+            tokens_estimated=cost.tokens_estimated,
+            status="ok",
         )
         return _CacheAttempt(
             response=QueryResponse(
@@ -428,14 +493,13 @@ class RoutePipelineService:
             except LLMProviderError as exc:
                 last_error = exc
                 logger.warning(
-                    "provider_attempt_failed request_id=%s tier=%s provider=%s "
-                    "model=%s status=%s kind=%s",
-                    request_id,
-                    tier_name,
-                    spec.provider,
-                    spec.model_id,
-                    exc.status_code,
-                    exc.rate_limit_kind,
+                    "provider_attempt_failed",
+                    request_id=request_id,
+                    tier=tier_name,
+                    provider=spec.provider,
+                    model=spec.model_id,
+                    status=exc.status_code,
+                    kind=exc.rate_limit_kind,
                 )
                 if (
                     exc.status_code in NON_RETRYABLE_PROVIDER_CODES
@@ -559,6 +623,25 @@ class RoutePipelineService:
                         status="error",
                     )
                 )
+            _log_route_completed(
+                request_id=request_id,
+                tenant_id=request.tenant_id,
+                query=request.query,
+                route_taken=target_tier,
+                classifier_source=classifier_source,
+                cache_distance=cache_distance,
+                requested_model=routing.n1_requested_model,
+                actual_model=routing.n1_actual_model,
+                fallback_triggered=False,
+                error_origin="budget_guardrail",
+                router_overhead_ms=total_overhead_ms,
+                llm_latency_ms=0.0,
+                shadow_cost_usd=n1_shadow,
+                tokens_in=routing.n1_prompt_tokens,
+                tokens_out=routing.n1_completion_tokens,
+                tokens_estimated=routing.n1_tokens_estimated,
+                status="error",
+            )
             raise
 
         # 3. Appel LLM avec résilience et fallback ordonné.
@@ -597,6 +680,25 @@ class RoutePipelineService:
                     error_origin=exc.error_origin,
                     status=_map_error_status(exc),
                 )
+            )
+            _log_route_completed(
+                request_id=request_id,
+                tenant_id=request.tenant_id,
+                query=request.query,
+                route_taken=target_tier,
+                classifier_source=classifier_source,
+                cache_distance=cache_distance,
+                requested_model=primary_model,
+                actual_model=primary_model,
+                fallback_triggered=True,
+                error_origin=exc.error_origin,
+                router_overhead_ms=total_overhead_ms,
+                llm_latency_ms=0.0,
+                shadow_cost_usd=n1_shadow,
+                tokens_in=routing.n1_prompt_tokens,
+                tokens_out=routing.n1_completion_tokens,
+                tokens_estimated=routing.n1_tokens_estimated,
+                status=_map_error_status(exc),
             )
             raise
 
@@ -653,6 +755,25 @@ class RoutePipelineService:
                 status="ok",
             )
         )
+        _log_route_completed(
+            request_id=request_id,
+            tenant_id=request.tenant_id,
+            query=request.query,
+            route_taken=target_tier,
+            classifier_source=classifier_source,
+            cache_distance=cache_distance,
+            requested_model=self._registry.get_tier(target_tier).primary.model_id,
+            actual_model=llm_res.actual_model,
+            fallback_triggered=fallback_triggered,
+            error_origin=None,
+            router_overhead_ms=total_overhead_ms,
+            llm_latency_ms=llm_res.latency_ms,
+            shadow_cost_usd=total_shadow,
+            tokens_in=total_tokens_in,
+            tokens_out=total_tokens_out,
+            tokens_estimated=total_estimated,
+            status="ok",
+        )
 
         return QueryResponse(
             request_id=request_id,
@@ -686,11 +807,30 @@ class RoutePipelineService:
         )
 
         # Rejette immédiatement un budget impossible sans appeler Redis ni N1.
-        self._validate_pre_routing_budget(
-            request,
-            budget_dec=budget_dec,
-            system_prompt=system_prompt,
-        )
+        try:
+            self._validate_pre_routing_budget(
+                request,
+                budget_dec=budget_dec,
+                system_prompt=system_prompt,
+            )
+        except BudgetExceededError:
+            _log_route_completed(
+                request_id=request_id,
+                tenant_id=request.tenant_id,
+                query=request.query,
+                route_taken="rejected",
+                classifier_source="guardrail",
+                cache_distance=None,
+                requested_model=None,
+                actual_model=None,
+                fallback_triggered=False,
+                error_origin="budget_guardrail",
+                router_overhead_ms=0.0,
+                llm_latency_ms=0.0,
+                shadow_cost_usd=Decimal("0"),
+                status="error",
+            )
+            raise
 
         if bypass_reason is not None:
             return await self._run_uncached(

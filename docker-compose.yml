@@ -26,6 +26,8 @@ services:
       REDIS_URL: redis://redis:6379/0
       FASTEMBED_CACHE_PATH: /app/.fastembed_cache
       LEDGER_DB_PATH: /app/ledger/ledger.db
+      LOG_FORMAT: json
+      LOG_LEVEL: INFO
     ports:
       - "8000:8000"
     volumes:
