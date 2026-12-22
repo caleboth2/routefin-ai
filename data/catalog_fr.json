@@ -1,0 +1,242 @@
+{
+  "catalog_version": "2026-12-v1",
+  "currency": "EUR",
+  "updated_at": "2026-12-21",
+  "products": [
+    {
+      "sku": "PHN-101",
+      "name": "Apple iPhone 15 128 Go",
+      "brand": "Apple",
+      "category": "smartphone",
+      "price_eur": 769.0,
+      "stock_qty": 14,
+      "warranty_months": 24,
+      "weight_kg": 0.171,
+      "specs": { "screen_inches": 6.1, "storage_gb": 128, "ram_gb": 6, "5g": true, "usb": "USB-C" },
+      "highlights": ["Puce A16 Bionic", "Double capteur 48 MP", "Indice IP68"]
+    },
+    {
+      "sku": "PHN-102",
+      "name": "Samsung Galaxy S24 256 Go",
+      "brand": "Samsung",
+      "category": "smartphone",
+      "price_eur": 799.0,
+      "stock_qty": 9,
+      "warranty_months": 24,
+      "weight_kg": 0.167,
+      "specs": { "screen_inches": 6.2, "storage_gb": 256, "ram_gb": 8, "5g": true, "usb": "USB-C" },
+      "highlights": ["Écran AMOLED 120 Hz", "256 Go de stockage", "Mises à jour 7 ans"]
+    },
+    {
+      "sku": "PHN-103",
+      "name": "Google Pixel 8a 128 Go",
+      "brand": "Google",
+      "category": "smartphone",
+      "price_eur": 479.0,
+      "stock_qty": 22,
+      "warranty_months": 24,
+      "weight_kg": 0.188,
+      "specs": { "screen_inches": 6.1, "storage_gb": 128, "ram_gb": 8, "5g": true, "usb": "USB-C" },
+      "highlights": ["Traitement photo IA", "Android pur", "IP67"]
+    },
+    {
+      "sku": "PHN-104",
+      "name": "Xiaomi Redmi Note 13 Pro 256 Go",
+      "brand": "Xiaomi",
+      "category": "smartphone",
+      "price_eur": 299.0,
+      "stock_qty": 0,
+      "warranty_months": 24,
+      "weight_kg": 0.187,
+      "specs": { "screen_inches": 6.67, "storage_gb": 256, "ram_gb": 8, "5g": true, "usb": "USB-C" },
+      "highlights": ["Charge rapide 67 W", "Capteur 200 MP", "Rupture temporaire"]
+    },
+    {
+      "sku": "LPT-201",
+      "name": "Apple MacBook Air 13 M2 16 Go / 256 Go",
+      "brand": "Apple",
+      "category": "laptop",
+      "price_eur": 1099.0,
+      "stock_qty": 7,
+      "warranty_months": 24,
+      "weight_kg": 1.24,
+      "specs": { "screen_inches": 13.6, "ram_gb": 16, "ssd_gb": 256, "battery_hours": 18, "os": "macOS" },
+      "highlights": ["Châssis silencieux sans ventilateur", "Autonomie longue durée", "16 Go unifiés"]
+    },
+    {
+      "sku": "LPT-202",
+      "name": "Lenovo ThinkPad E14 Gen 5 16 Go / 512 Go",
+      "brand": "Lenovo",
+      "category": "laptop",
+      "price_eur": 849.0,
+      "stock_qty": 11,
+      "warranty_months": 36,
+      "weight_kg": 1.41,
+      "specs": { "screen_inches": 14.0, "ram_gb": 16, "ssd_gb": 512, "battery_hours": 11, "os": "Windows 11 Pro" },
+      "highlights": ["Clavier pro", "Garantie 36 mois", "RAM évolutive"]
+    },
+    {
+      "sku": "LPT-203",
+      "name": "ASUS Vivobook 15 16 Go / 512 Go",
+      "brand": "ASUS",
+      "category": "laptop",
+      "price_eur": 599.0,
+      "stock_qty": 18,
+      "warranty_months": 24,
+      "weight_kg": 1.7,
+      "specs": { "screen_inches": 15.6, "ram_gb": 16, "ssd_gb": 512, "battery_hours": 8, "os": "Windows 11 Home" },
+      "highlights": ["Bon rapport qualité-prix", "Pavé numérique", "Charge rapide"]
+    },
+    {
+      "sku": "AUD-301",
+      "name": "Sony WH-1000XM5",
+      "brand": "Sony",
+      "category": "audio",
+      "price_eur": 329.0,
+      "stock_qty": 16,
+      "warranty_months": 24,
+      "weight_kg": 0.25,
+      "specs": { "type": "over-ear", "anc": true, "battery_hours": 30, "multipoint": true },
+      "highlights": ["Réduction de bruit référence", "Bluetooth multipoint", "Appels clairs"]
+    },
+    {
+      "sku": "AUD-302",
+      "name": "JBL Tune 770NC",
+      "brand": "JBL",
+      "category": "audio",
+      "price_eur": 99.0,
+      "stock_qty": 35,
+      "warranty_months": 24,
+      "weight_kg": 0.232,
+      "specs": { "type": "over-ear", "anc": true, "battery_hours": 44, "multipoint": true },
+      "highlights": ["Budget maîtrisé", "Autonomie 44 h avec ANC", "Pliable"]
+    },
+    {
+      "sku": "AUD-303",
+      "name": "Apple AirPods Pro 2 USB-C",
+      "brand": "Apple",
+      "category": "audio",
+      "price_eur": 249.0,
+      "stock_qty": 2,
+      "warranty_months": 24,
+      "weight_kg": 0.061,
+      "specs": { "type": "in-ear", "anc": true, "battery_hours": 30, "ip_rating": "IP54" },
+      "highlights": ["Format compact", "Boîtier USB-C MagSafe", "Stock faible"]
+    },
+    {
+      "sku": "MON-401",
+      "name": "Dell UltraSharp U2723QE 27 4K",
+      "brand": "Dell",
+      "category": "ecran",
+      "price_eur": 549.0,
+      "stock_qty": 6,
+      "warranty_months": 36,
+      "weight_kg": 6.64,
+      "specs": { "size_inches": 27, "resolution": "3840x2160", "panel": "IPS Black", "usb_c_pd_w": 90 },
+      "highlights": ["Hub USB-C 90 W intégré", "Colorimétrie calibrée", "Garantie 36 mois"]
+    },
+    {
+      "sku": "MON-402",
+      "name": "LG 24MR400-B 24 FHD 100 Hz",
+      "brand": "LG",
+      "category": "ecran",
+      "price_eur": 109.0,
+      "stock_qty": 28,
+      "warranty_months": 24,
+      "weight_kg": 2.94,
+      "specs": { "size_inches": 24, "resolution": "1920x1080", "panel": "IPS", "refresh_hz": 100 },
+      "highlights": ["Entrée de gamme télétravail", "100 Hz fluide", "Bords fins"]
+    },
+    {
+      "sku": "HOM-501",
+      "name": "Dreame D10 Plus Gen 2 Aspirateur Robot",
+      "brand": "Dreame",
+      "category": "maison",
+      "price_eur": 319.0,
+      "stock_qty": 8,
+      "warranty_months": 24,
+      "weight_kg": 7.6,
+      "specs": { "suction_pa": 6000, "station_auto_empty": true, "lidar": true, "mop": true },
+      "highlights": ["Vidage automatique 90 jours", "Navigation LiDAR", "Fonction serpillière"]
+    },
+    {
+      "sku": "HOM-502",
+      "name": "De'Longhi Dedica Arte EC885",
+      "brand": "De'Longhi",
+      "category": "maison",
+      "price_eur": 219.0,
+      "stock_qty": 12,
+      "warranty_months": 24,
+      "weight_kg": 4.2,
+      "specs": { "pressure_bar": 15, "width_cm": 15, "steam_wand": true, "water_l": 1.1 },
+      "highlights": ["Format ultra-fin 15 cm", "Buse vapeur métal", "Chauffe rapide"]
+    },
+    {
+      "sku": "ACC-601",
+      "name": "Anker 735 GaNPrime 65 W",
+      "brand": "Anker",
+      "category": "accessoire",
+      "price_eur": 49.0,
+      "stock_qty": 50,
+      "warranty_months": 24,
+      "weight_kg": 0.132,
+      "specs": { "power_w": 65, "ports_usbc": 2, "ports_usba": 1, "gan": true },
+      "highlights": ["Charge 3 appareils", "Format voyage", "Compatible laptop 65 W"]
+    },
+    {
+      "sku": "ACC-602",
+      "name": "Ugreen Revodok 1071 Hub USB-C 7-en-1",
+      "brand": "Ugreen",
+      "category": "accessoire",
+      "price_eur": 34.0,
+      "stock_qty": 41,
+      "warranty_months": 24,
+      "weight_kg": 0.095,
+      "specs": { "hdmi": "4K60", "usb_c_pd_w": 100, "usb_a_ports": 2, "sd_reader": true },
+      "highlights": ["HDMI 4K 60 Hz", "Pass-through 100 W", "Lecteurs SD/microSD"]
+    }
+  ],
+  "policies": {
+    "shipping_zones": [
+      {
+        "zone": "France métropolitaine",
+        "standard_days": "2 à 4 jours ouvrés",
+        "standard_fee_eur": 6.9,
+        "free_shipping_threshold_eur": 75.0,
+        "express_days": "24 h ouvrées",
+        "express_fee_eur": 12.9
+      },
+      {
+        "zone": "Belgique, Luxembourg, Suisse, UE",
+        "standard_days": "4 à 6 jours ouvrés",
+        "standard_fee_eur": 11.9,
+        "free_shipping_threshold_eur": 150.0,
+        "express_days": "2 jours ouvrés",
+        "express_fee_eur": 21.9
+      },
+      {
+        "zone": "International Afrique (ex. Cameroun / Douala)",
+        "standard_days": "7 à 12 jours ouvrés (hors dédouanement)",
+        "standard_fee_eur": 39.0,
+        "free_shipping_threshold_eur": null,
+        "express_days": "4 à 6 jours ouvrés",
+        "express_fee_eur": 65.0
+      }
+    ],
+    "returns": {
+      "window_days": 30,
+      "return_shipping_paid_by": "depends_on_reason",
+      "restocking_fee_pct": 0.0,
+      "opened_box_allowed": true,
+      "partial_refund_rules": "Retour gratuit sous 30 jours si produit défectueux ou erreur de préparation. En cas de rétractation volontaire, les frais de retour (6,90 EUR en France) sont déduits du remboursement. Un accessoire manquant ou un emballage endommagé entraîne une décote forfaitaire de 15 % sur le prix du produit (hors frais de port initiaux non remboursés pour l'option express)."
+    },
+    "payment_methods": [
+      "Carte bancaire (Visa, Mastercard)",
+      "PayPal (paiement en 4x dès 100 EUR)",
+      "Apple Pay / Google Pay",
+      "Virement SEPA (commandes B2B > 500 EUR)"
+    ],
+    "support_hours": "Lundi au vendredi 09:00-18:00 CET, samedi 10:00-14:00 CET",
+    "warranty_standard_months": 24
+  }
+}
