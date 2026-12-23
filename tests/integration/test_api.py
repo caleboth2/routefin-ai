@@ -2,10 +2,14 @@ from pathlib import Path
 
 import httpx
 import pytest
-from app.api.orchestrator import RoutePipelineService
 
-from app.api.dependencies import AppContainer, build_catalog_system_prompt, load_catalog
+from app.api.dependencies import (
+    AppContainer,
+    build_catalog_system_prompt,
+    load_catalog,
+)
 from app.api.main import create_app
+from app.api.orchestrator import RoutePipelineService
 from app.cache.entities import load_catalog_brands
 from app.cache.semantic_cache import EcommerceSemanticCache
 from app.core.config import Settings
