@@ -274,3 +274,28 @@ def test_factory_switches_between_mock_and_live_validation() -> None:
     )
     with pytest.raises(ValueError, match="GEMINI_API_KEY"):
         build_provider("gemini", live_cfg)
+
+
+async def test_empty_content_on_length_is_not_retryable() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json=_completion_payload(
+                model="liquid/lfm-3-1.7b:free",
+                content="",
+                finish_reason="length",
+            ),
+        )
+
+    provider = OpenRouterProvider(
+        api_key="sk-or-test",
+        http_client=_make_mock_client(handler),
+    )
+    with pytest.raises(LLMProviderError) as exc_info:
+        await provider.generate(
+            messages=[ChatMessage(role="user", content="Question")],
+            model_id="liquid/lfm-3-1.7b:free",
+        )
+    await provider.aclose()
+    assert exc_info.value.retryable is False
+    assert exc_info.value.finish_reason == "length"

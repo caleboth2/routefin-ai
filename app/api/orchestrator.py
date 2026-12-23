@@ -460,12 +460,14 @@ class RoutePipelineService:
                     continue
 
             fallback_models: list[str] | None = None
+            batch_indices: set[int] = set()
             if spec.provider == "openrouter":
                 collected = self._collect_contiguous_openrouter_fallbacks(
                     chain,
                     idx,
-                    handled_indices,
+                    batch_indices,
                 )
+                handled_indices.update(batch_indices)
                 fallback_models = collected or None
 
             async def _invoke(
@@ -500,7 +502,11 @@ class RoutePipelineService:
                     model=spec.model_id,
                     status=exc.status_code,
                     kind=exc.rate_limit_kind,
+                    finish_reason=exc.finish_reason,
+                    err=str(exc),
                 )
+                if exc.finish_reason == "length" and batch_indices:
+                    handled_indices.difference_update(batch_indices)
                 if (
                     exc.status_code in NON_RETRYABLE_PROVIDER_CODES
                     or exc.rate_limit_kind == "client_daily"

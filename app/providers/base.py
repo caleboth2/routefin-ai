@@ -48,8 +48,10 @@ class LLMProviderError(RuntimeError):
         rate_limit_remaining: int | None = None,
         rate_limit_reset_ms: int | None = None,
         retry_after_seconds: float | None = None,
+        finish_reason: str | None = None,
     ) -> None:
         super().__init__(message)
+        self.finish_reason = finish_reason
         self.provider = provider
         self.status_code = status_code
         self.error_origin = error_origin

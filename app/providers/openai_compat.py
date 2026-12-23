@@ -206,7 +206,8 @@ class OpenAICompatibleProvider:
             raise LLMProviderError(
                 f"Réponse vide de {self.provider_name} ({model_id}, finish_reason={finish_reason})",
                 provider=self.provider_name,
-                retryable=finish_reason != "content_filter",
+                retryable=finish_reason not in ("content_filter", "length"),
+                finish_reason=finish_reason,
             )
 
         usage = response.usage
