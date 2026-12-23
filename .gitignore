@@ -232,3 +232,9 @@ data/redis/
 *.db
 *.sqlite*
 .fastembed_cache/
+
+# RouteFin local artifacts
+*.bak
+benchmarks/dry_run/
+benchmarks/run_v1/
+data/ledger/

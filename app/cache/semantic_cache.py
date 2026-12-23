@@ -203,7 +203,9 @@ class EcommerceSemanticCache:
         for candidate in candidates:
             matched_prompt = str(candidate.get("prompt", ""))
             raw_dist = candidate.get("vector_distance")
-            distance = float(raw_dist) if raw_dist is not None else None
+            distance = (
+                round(max(0.0, min(2.0, float(raw_dist))), 6) if raw_dist is not None else None
+            )
             if first_distance is None:
                 first_distance = distance
 
